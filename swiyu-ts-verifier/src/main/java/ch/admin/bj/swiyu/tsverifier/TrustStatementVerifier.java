@@ -39,7 +39,7 @@ public class TrustStatementVerifier {
      * Extracts all unique Key Identifiers (KIDs) from the provided statements.
      * Use this list to resolve the required public keys (DID Documents) from the network
      * before calling the verify methods.
-     * @return A set of absolute DID URLs (e.g., "did:tdw:example.ch#key-1").
+     * @return A set of absolute DID URLs (e.g., "did:webvh:example.ch#key-1").
      */
     public Set<String> getRequiredKeyIds() {
         return this.statements.stream()

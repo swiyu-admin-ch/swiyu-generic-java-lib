@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @Deprecated(forRemoval = true)
 class PiaTsBuilderTest {
 
-    private static final String VALID_KID     = "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01";
-    private static final String VALID_SUBJECT = "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did";
+    private static final String VALID_KID     = "did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1#bcs-vrs-ba3fe4cd-5e17-4ed5-af83-5e1654884b46";
+    private static final String VALID_SUBJECT = "did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1";
     private static final String VALID_VCT     = "urn:ch.admin.fedpol.betaid";
 
     // Matches the non-normative example: iat < nbf < exp

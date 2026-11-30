@@ -13,14 +13,14 @@ import java.util.regex.Pattern;
 /**
  * Utility class for validating swiyu Decentralized Identifiers (DIDs).
  * <p>
- * A syntactically valid swiyu DID uses either the {@code did:tdw} or the {@code did:webvh}
+ * A syntactically valid swiyu DID uses the {@code did:webvh}
  * method, followed by a self-certifying identifier (SCID) and at least one path segment,
- * for example {@code did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch}.
+ * for example {@code did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch}.
  * </p>
  * <p>
  * A {@code kid} (key ID) is a DID extended by a key reference fragment
  * ({@code #assert-key-01}), for example
- * {@code did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch#assert-key-01}.
+ * {@code did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch#assert-key-01}.
  * </p>
  * <p>
  * The helpers are stateless and thread-safe. They perform a purely syntactic check and do
@@ -30,16 +30,17 @@ import java.util.regex.Pattern;
 @UtilityClass
 public class DidHelper {
 
+    public static final String ALLOWED_DID_PATTERN_REGEX = "did:(webvh):Q[1-9A-HJ-NP-Za-km-z]{45}(:[0-9a-zA-Z%_.-]+)++";
     /**
      * Pattern matching a syntactically valid swiyu DID.
      * <p>
-     * The DID method must be {@code tdw} or {@code webvh}, followed by a SCID
+     * The DID method must be {{@code webvh}, followed by a SCID
      * ({@code Q} plus 45 base58 characters) and one or more non-empty path segments.
      * </p>
      */
     public static final Pattern DID_PATTERN =
             Pattern.compile(
-                    "^did:(webvh|tdw):Q[1-9A-HJ-NP-Za-km-z]{45}(:[0-9a-zA-Z%_.-]+)++$");
+                    "^" + ALLOWED_DID_PATTERN_REGEX + "$");
 
     /**
      * Pattern matching a syntactically valid swiyu {@code kid}.
@@ -50,7 +51,7 @@ public class DidHelper {
      */
     public static final Pattern KID_PATTERN =
             Pattern.compile(
-                    "^did:(webvh|tdw):Q[1-9A-HJ-NP-Za-km-z]{45}(:[0-9a-zA-Z%_.-]+)++#[0-9a-zA-Z_-]+$");
+                    "^" + ALLOWED_DID_PATTERN_REGEX + "#[0-9a-zA-Z_-]+$");
 
     /**
      * Checks whether the given value is a syntactically valid swiyu DID.
@@ -64,7 +65,7 @@ public class DidHelper {
 
     /**
      * Validates that the given value is a syntactically valid swiyu DID
-     * ({@code did:tdw} or {@code did:webvh} with a valid SCID and path segments).
+     * {@code did:webvh} with a valid SCID and path segments).
      *
      * @param did       the DID value to validate, may be {@code null}
      * @param fieldName the field or claim name used in the error message
@@ -77,7 +78,7 @@ public class DidHelper {
         }
         if (!DID_PATTERN.matcher(did).matches()) {
             throw new IllegalArgumentException(
-                    fieldName + " must be a valid swiyu DID (did:tdw or did:webvh with SCID), got: " + did);
+                    fieldName + " must be a valid swiyu DID (did:webvh with SCID), got: " + did);
         }
     }
 
@@ -107,8 +108,8 @@ public class DidHelper {
         }
         if (!KID_PATTERN.matcher(kid).matches()) {
             throw new IllegalArgumentException(
-                    fieldName + " must be an absolute DID (did:tdw or did:webvh) with a valid SCID and key reference fragment "
-                            + "(e.g. did:tdw:QmZyt...#key-1), got: " + kid);
+                    fieldName + " must be an absolute DID (did:webvh) with a valid SCID and key reference fragment "
+                            + "(e.g. did:webvh:QmZyt...#key-1), got: " + kid);
         }
     }
 }
