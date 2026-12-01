@@ -6,11 +6,11 @@
 
     <groupId>ch.admin.swiyu</groupId>
     <artifactId>swiyu-jwt-validator</artifactId>
-    <version>3.4.0</version>
+    <version>3.4.1</version>
     <packaging>jar</packaging>
     <!-- required by https://central.sonatype.org/publish/requirements/ -->
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>TODO</description>
+    <description>Utility library for unifying JWT operations</description>
     <url>https://github.com/swiyu-admin-ch/swiyu-generic-java-lib</url>
 
     <!-- required by https://central.sonatype.org/publish/requirements/ -->
