@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - SD-JWT array element disclosures (e.g. ["addresses", 1, null]) allow now null values. Before these values were silently dropped (#1396)
+- Use latest DidResolver functionality instead of custom logic (#1593)
 
 ## [3.4.0] - 2026-11-20
 

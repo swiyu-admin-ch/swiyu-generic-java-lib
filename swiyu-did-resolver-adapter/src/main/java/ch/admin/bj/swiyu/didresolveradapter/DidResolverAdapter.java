@@ -102,40 +102,13 @@ public class DidResolverAdapter {
      * @throws DidResolverException if the key cannot be resolved from the DID Document
      */
     public JWK resolveKey(String keyId, Map<String, String> urlMappings) {
-        var didLog = fetchDidLog(keyId , urlMappings);
-
-        var keySplit = keyId.split("#");
-        if (keySplit.length != 2) {
-            throw new IllegalArgumentException(String.format("Key %s is malformed: missing fragment", keyId));
-        }
-
-        DidDoc didDoc = getDidDoc(keySplit[0], didLog);
-
-        try {
-            var jwk = didDoc.getKey(keySplit[1]);
-            return didResolverJwkToNimbusJwk(jwk);
+        try (DidDoc didDoc = resolveDid(keyId, urlMappings)) {
+            Jwk didResolverJwk = didDoc.getKeyByMethodId(keyId);
+            return didResolverJwkToNimbusJwk(didResolverJwk);
         } catch (DidSidekicksException e) {
             throw new DidResolverException(String.format("Key %s not found in DID Document", keyId), e);
         } catch (JacksonException | ParseException e) {
             throw new DidResolverException(String.format("Verification Method %s is malformed", keyId), e);
-        }
-    }
-
-    /**
-     * Fetches the DID log (raw DID Document JSON) for the given key identifier.
-     *
-     * @param keyId the key identifier
-     * @param urlMappings optional URL mappings for rewriting the DID URL
-     * @return the raw DID Document JSON string
-     * @throws DidResolverException if the DID Document could not be fetched
-     */
-    private String fetchDidLog(String keyId, Map<String, String> urlMappings) {
-        try (var did = new Did(keyId)) {
-            log.debug(did.getUrl());
-            // Fetch the did log; throw RestClientResponseException if status >=400
-            return didResolverWebClient.retrieveDidDocument(did.getUrl(), urlMappings);
-        } catch (DidResolveException e) {
-            throw new DidResolverException("DID Document could not be fetched", e);
         }
     }
 
