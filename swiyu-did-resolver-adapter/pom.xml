@@ -12,7 +12,7 @@
     <name>${project.groupId}:${project.artifactId}</name>
     <description>
         Provides services for resolving Decentralized Identifiers (DIDs) to DID Documents and public keys.
-        Supports DID methods like did:tdw and did:webvh with caching and flexible HTTP client integration.
+        Supports DID method did:webvh with caching and flexible HTTP client integration.
     </description>
     <url>https://github.com/swiyu-admin-ch/swiyu-generic-java-lib</url>
 
