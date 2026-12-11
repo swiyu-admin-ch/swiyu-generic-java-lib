@@ -13,6 +13,7 @@ import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.OctetKeyPair;
 
 import java.security.Key;
+import java.security.PrivateKey;
 import java.security.Provider;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.EdECPrivateKey;
@@ -90,18 +91,49 @@ public interface IKeyManagementStrategy {
     }
 
     default JWSSigner fromEd(EdECPrivateKey privateKey, Provider provider) {
+        return fromEd((PrivateKey) privateKey, provider);
+    }
+
+    /**
+     * Creates a signer for an Ed25519 key that does not implement {@link EdECPrivateKey}
+     * (e.g. provider specific HSM key objects). Callers must ensure the key is an Ed25519 key.
+     */
+    default JWSSigner fromEd(PrivateKey privateKey, Provider provider) {
         var signer = new HSMEd25519Signer(privateKey, provider);
         signer.getJCAContext().setProvider(provider);
         return signer;
     }
 
-
+    /**
+     * Creates a signer from a key loaded from an HSM keystore, depending on the type of the key:
+     * <ul>
+     *     <li>{@link ECPrivateKey}: EC signer</li>
+     *     <li>{@link EdECPrivateKey}: Ed25519 signer</li>
+     *     <li>any other {@link PrivateKey} with algorithm "Ed": Ed25519 signer. This is how the Securosys Primus
+     *     provider reports its {@code EdPrivateKeyObject}, which does not implement {@link EdECPrivateKey}.</li>
+     * </ul>
+     *
+     * @param privateKey the key loaded from the keystore
+     * @param provider   the provider used to load the keystore, also used for signing
+     * @return a newly created Signing Support
+     * @throws KeyStrategyException if the key is missing or of an unsupported type
+     * @throws JOSEException        if the Signer could not be created with the provided key &amp; provider
+     */
     default JWSSigner fromKeyReference(Key privateKey, Provider provider) throws KeyStrategyException, JOSEException {
         return switch (privateKey) {
                 case null -> throw new KeyStrategyException("No key could be loaded from Securosys HSM.");
                 case ECPrivateKey ecKey -> fromEC(ecKey, provider);
                 case EdECPrivateKey edKey -> fromEd(edKey, provider);
-                default -> throw new KeyStrategyException("Unsupported key type - not supporting type " + privateKey.getClass().getName());
+                case PrivateKey pk when isEd25519Algorithm(pk.getAlgorithm()) -> fromEd(pk, provider);
+                default -> throw new KeyStrategyException("Unsupported key type - not supporting type " + privateKey.getClass().getName() + " (algorithm: " + privateKey.getAlgorithm() + ")");
             };
+    }
+
+    /**
+     * Securosys Primus reports Ed25519 keys with the algorithm "Ed" (see {@code EdKeyObject.ALGORITHM} in the
+     * Primus JCE), and not with "Ed25519" or "EdDSA" like JDK keys do.
+     */
+    private static boolean isEd25519Algorithm(String algorithm) {
+        return "Ed".equals(algorithm);
     }
 }
