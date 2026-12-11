@@ -2,10 +2,10 @@ package ch.admin.bj.swiyu.jwssignatureservice.signer;
 
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
 import java.security.Provider;
 import java.security.Signature;
 import java.security.SignatureException;
-import java.security.interfaces.EdECPrivateKey;
 import java.util.Set;
 
 import com.nimbusds.jose.JOSEException;
@@ -19,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class HSMEd25519Signer implements JWSSigner{
-    private final EdECPrivateKey privateKey;
+    private final PrivateKey privateKey;
     private final Provider provider;
 	private final JCAContext jcaContext = new JCAContext();
 

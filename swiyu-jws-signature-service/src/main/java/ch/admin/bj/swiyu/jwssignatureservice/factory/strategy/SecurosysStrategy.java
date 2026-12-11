@@ -11,7 +11,13 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.security.*;
+import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
+import java.security.interfaces.ECPrivateKey;
+import java.security.interfaces.EdECPrivateKey;
+import java.security.interfaces.EdECPublicKey;
+import java.security.spec.NamedParameterSpec;
 
 /**
  * This strategy is used for the Securosys HSM. It requires the key to be created together with a self-signed certificate.
@@ -55,12 +61,37 @@ public class SecurosysStrategy implements IKeyManagementStrategy {
             hsmKeyStore.load(bais, null);
 
             // Loading the ECKey does not work for securosys provider, it does things different than expected by nimbus
-            Key privateKey = hsmKeyStore.getKey(signatureConfigurationDto.getHsm().getKeyId(), signatureConfigurationDto.getHsm().getUserPin().toCharArray());
-            return fromKeyReference(privateKey, provider);
+            var keyId = signatureConfigurationDto.getHsm().getKeyId();
+            Key privateKey = hsmKeyStore.getKey(keyId, signatureConfigurationDto.getHsm().getUserPin().toCharArray());
+            return createSigner(privateKey, hsmKeyStore.getCertificate(keyId), provider);
         } catch (InstantiationException | ClassNotFoundException | KeyStoreException | IOException |
                  NoSuchAlgorithmException | CertificateException | UnrecoverableKeyException | JOSEException |
                  NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
             throw new KeyStrategyException("Failed to load EC Key from securosys primus JCE.", e);
         }
+    }
+
+    /**
+     * Primus returns Ed25519 keys as provider specific objects which do not implement {@link EdECPrivateKey}.
+     * For such keys, the key type is derived from the certificate stored together with the key.
+     */
+    JWSSigner createSigner(Key privateKey, Certificate certificate, Provider provider) throws KeyStrategyException, JOSEException, CertificateException {
+        if (!(privateKey instanceof ECPrivateKey || privateKey instanceof EdECPrivateKey)
+                && privateKey instanceof PrivateKey pk && isEd25519(certificate)) {
+            return fromEd(pk, provider);
+        }
+        return fromKeyReference(privateKey, provider);
+    }
+
+    private static boolean isEd25519(Certificate certificate) throws CertificateException {
+        if (certificate == null) {
+            return false;
+        }
+        // Re-parse with the default X.509 provider to get JDK public key types instead of provider specific objects
+        var publicKey = CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(certificate.getEncoded()))
+                .getPublicKey();
+        return publicKey instanceof EdECPublicKey edKey
+                && NamedParameterSpec.ED25519.getName().equals(edKey.getParams().getName());
     }
 }

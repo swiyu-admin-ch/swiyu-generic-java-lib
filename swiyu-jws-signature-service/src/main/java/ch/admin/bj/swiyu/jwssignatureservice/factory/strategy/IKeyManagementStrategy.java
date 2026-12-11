@@ -13,6 +13,7 @@ import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.OctetKeyPair;
 
 import java.security.Key;
+import java.security.PrivateKey;
 import java.security.Provider;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.EdECPrivateKey;
@@ -90,6 +91,14 @@ public interface IKeyManagementStrategy {
     }
 
     default JWSSigner fromEd(EdECPrivateKey privateKey, Provider provider) {
+        return fromEd((PrivateKey) privateKey, provider);
+    }
+
+    /**
+     * Creates a signer for an Ed25519 key that does not implement {@link EdECPrivateKey}
+     * (e.g. provider specific HSM key objects). Callers must ensure the key is an Ed25519 key.
+     */
+    default JWSSigner fromEd(PrivateKey privateKey, Provider provider) {
         var signer = new HSMEd25519Signer(privateKey, provider);
         signer.getJCAContext().setProvider(provider);
         return signer;
