@@ -8,8 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [NEXT]
 
 ### Added
+- `swiyu-sdjwt-verifier`: New `SdJwtDisclosureLimits` record (max nesting depth, default 32; max disclosure count, default 1000) to protect the verifier against resource-exhaustion attacks via deeply nested or excessive disclosures. The limits are enforced on the raw, still-encoded disclosures and on the JWT claims payload before any parsing or JSON tree conversion takes place. Configurable via `SdJwtVcValidator(DidJwtValidator, SdJwtDisclosureLimits)` and `SdJwtParser.parseSdJwt(String, SdJwtDisclosureLimits)`; the existing `SdJwtVcValidator(DidJwtValidator)` and `SdJwtParser.parseSdJwt(String)` apply the defaults (#1594)
 
 ### Changed
+- `swiyu-sdjwt-verifier`: `SdJwtParser.parseSdJwt` now splits the serialized SD-JWT with `limit = -1`, so `SdJwt#getParts()` keeps the trailing empty part of a presentation without a Key Binding JWT (`<JWT>~…~`) instead of dropping it. `SdJwt#getDisclosures()` accounts for it, but consumers reading `getParts()` directly now see one additional empty element (#1594)
+- `swiyu-sdjwt-verifier`: `SdJwtParser.parseSdJwt(String)` now applies the default `SdJwtDisclosureLimits` and therefore rejects presentations with more than 1000 disclosures or a JSON nesting depth above 32 that were accepted before (#1594)
 
 ### Fixed
 - SD-JWT array element disclosures (e.g. ["addresses", 1, null]) allow now null values. Before these values were silently dropped (#1396)

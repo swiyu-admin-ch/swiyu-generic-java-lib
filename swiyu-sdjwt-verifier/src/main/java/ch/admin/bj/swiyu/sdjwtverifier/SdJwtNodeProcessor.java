@@ -23,6 +23,44 @@ import java.util.*;
 class SdJwtNodeProcessor {
 
     /**
+     * Additional headroom applied on top of the configured max nesting depth for the node tree
+     * walk. The walk measures a different quantity than the pre-validation:
+     * {@link SdJwtDisclosureValidator} checks every JSON document on its own and counts the
+     * Disclosure array itself, whereas the walk counts the fully resolved claim tree, i.e. it also
+     * includes the position of the disclosed claim in the claims tree. Both are individually
+     * bounded by {@link SdJwtDisclosureLimits#maxNestingDepth()}, so adding this margin prevents a
+     * presentation that passes the per-document pre-validation from being rejected by the tree cap
+     * just because its disclosure sits deep in the claims tree.
+     */
+    private static final int TREE_DEPTH_MARGIN = SdJwtDisclosureLimits.DEFAULT_MAX_NESTING_DEPTH;
+
+    /**
+     * Hard cap on the depth of the node tree walk. This is a defensive backstop against a
+     * {@link StackOverflowError} in case the pre-validation ({@link SdJwtDisclosureValidator})
+     * is bypassed or has a bug. It is set to the configured max nesting depth
+     * ({@link SdJwtDisclosureLimits#maxNestingDepth()}) plus {@link #TREE_DEPTH_MARGIN} to account
+     * for the claim-tree position of disclosed claims (see {@link #TREE_DEPTH_MARGIN}).
+     */
+    private final int maxTreeDepth;
+
+    SdJwtNodeProcessor() {
+        this(SdJwtDisclosureLimits.DEFAULT_MAX_NESTING_DEPTH);
+    }
+
+    /**
+     * @param maxNestingDepth the configured {@link SdJwtDisclosureLimits#maxNestingDepth()}, used
+     *                        plus {@link #TREE_DEPTH_MARGIN} as the cap for the tree walk
+     *                        (see {@link #maxTreeDepth})
+     */
+    SdJwtNodeProcessor(int maxNestingDepth) {
+        var nestingDepth = maxNestingDepth + TREE_DEPTH_MARGIN;
+        if (nestingDepth < 0) {
+            throw new IllegalArgumentException("Maximum tree depth must not be negative");
+        }
+        this.maxTreeDepth = nestingDepth;
+    }
+
+    /**
      * Processes a JSON node recursively, handling both object and array nodes according to RFC 9901 SD-JWT specifications.
      *
      * @param node The JSON node to process.
@@ -36,12 +74,24 @@ class SdJwtNodeProcessor {
                           Map<String, Disclosure> digestMap,
                           List<String> usedDigests,
                          Set<String> foundDigests) throws SdJwtVerificationException {
+        return processNode(node, digestMap, usedDigests, foundDigests, 0);
+    }
+
+    private JsonNode processNode(JsonNode node,
+                                 Map<String, Disclosure> digestMap,
+                                 List<String> usedDigests,
+                                 Set<String> foundDigests,
+                                 int depth) throws SdJwtVerificationException {
+        if (depth > maxTreeDepth) {
+            throw new SdJwtVerificationException("JSON tree exceeds the maximum processing depth of %d".formatted(maxTreeDepth));
+        }
+
         if (node.isObject()) {
-            return processObjectNode((ObjectNode) node, digestMap, usedDigests, foundDigests);
+            return processObjectNode((ObjectNode) node, digestMap, usedDigests, foundDigests, depth);
         }
 
         if (node.isArray()) {
-            return processArrayNode((ArrayNode) node, digestMap, usedDigests, foundDigests);
+            return processArrayNode((ArrayNode) node, digestMap, usedDigests, foundDigests, depth);
         }
 
         return node;
@@ -52,17 +102,24 @@ class SdJwtNodeProcessor {
      *
      * @param node The JSON node to process.
      */
-    void removeSdKeys(JsonNode node) {
+    void removeSdKeys(JsonNode node) throws SdJwtVerificationException {
+        removeSdKeys(node, 0);
+    }
+
+    private void removeSdKeys(JsonNode node, int depth) throws SdJwtVerificationException {
+        if (depth > maxTreeDepth) {
+            throw new SdJwtVerificationException("JSON tree exceeds the maximum processing depth of %d".formatted(maxTreeDepth));
+        }
         if (node.isObject()) {
             ObjectNode obj = (ObjectNode) node;
             obj.remove(SdJwtConstants.SD_CLAIM);
 
             for (String string : obj.propertyNames()) {
-                removeSdKeys(obj.get(string));
+                removeSdKeys(obj.get(string), depth + 1);
             }
         } else if (node.isArray()) {
             for (JsonNode n : node) {
-                removeSdKeys(n);
+                removeSdKeys(n, depth + 1);
             }
         }
     }
@@ -74,20 +131,22 @@ class SdJwtNodeProcessor {
      * @param digestMap A map of digests to their corresponding disclosures.
      * @param usedDigests A list to track digests that have already been processed and do have a disclosure. Used if every disclosure was referenced by a digest
      * @param foundDigests A set to track digests that have already been processed. Used to check if digests are reused.
+     * @param depth The current recursion depth.
      * @return The processed object node.
      * @throws SdJwtVerificationException If an error occurs during processing.
      */
     private JsonNode processObjectNode(ObjectNode object,
                                         Map<String, Disclosure> digestMap,
                                         List<String> usedDigests,
-                                        Set<String> foundDigests) throws SdJwtVerificationException {
+                                        Set<String> foundDigests,
+                                        int depth) throws SdJwtVerificationException {
         // if no _sd key present, just recurse into fields
         if (!object.has(SdJwtConstants.SD_CLAIM)) {
             Iterator<String> fields = object.propertyNames().iterator();
             List<String> names = new ArrayList<>();
             fields.forEachRemaining(names::add);
             for (String name : names) {
-                object.set(name, processNode(object.get(name), digestMap, usedDigests, foundDigests));
+                object.set(name, processNode(object.get(name), digestMap, usedDigests, foundDigests, depth + 1));
             }
             return object;
         }
@@ -102,12 +161,12 @@ class SdJwtNodeProcessor {
         List<String> originalFields = new ArrayList<>();
         object.propertyNames().iterator().forEachRemaining(originalFields::add);
 
-        handleSdArray(object, sdArray, digestMap, usedDigests, foundDigests);
+        handleSdArray(object, sdArray, digestMap, usedDigests, foundDigests, depth);
 
         // iterate only the original fields (skip _sd) and recurse
         for (String field : originalFields) {
             if (SdJwtConstants.SD_CLAIM.equals(field)) continue;
-            object.set(field, processNode(object.get(field), digestMap, usedDigests, foundDigests));
+            object.set(field, processNode(object.get(field), digestMap, usedDigests, foundDigests, depth + 1));
         }
 
         return object;
@@ -121,13 +180,15 @@ class SdJwtNodeProcessor {
      * @param digestMap A map of digests to their corresponding disclosures.
      * @param usedDigests A list to track digests that have already been processed and do have a disclosure. Used if every disclosure was referenced by a digest
      * @param foundDigests A set to track digests that have already been processed. Used to check if digests are reused.
+     * @param depth The current recursion depth.
      * @throws SdJwtVerificationException If an error occurs during processing.
      */
     private void handleSdArray(ObjectNode object,
                                 ArrayNode sdArray,
                                 Map<String, Disclosure> digestMap,
                                 List<String> usedDigests,
-                                Set<String> foundDigests) throws SdJwtVerificationException {
+                                Set<String> foundDigests,
+                                int depth) throws SdJwtVerificationException {
         for (JsonNode digestNode : sdArray) {
             String digest = digestNode.asString();
 
@@ -156,7 +217,7 @@ class SdJwtNodeProcessor {
             }
 
             var claimValue = SdJwtObjectMapper.INSTANCE.convertValue(disclosure.getClaimValue(), JsonNode.class);
-            object.set(claimName, processNode(claimValue, digestMap, usedDigests, foundDigests));
+            object.set(claimName, processNode(claimValue, digestMap, usedDigests, foundDigests, depth + 1));
         }
     }
 
@@ -167,13 +228,15 @@ class SdJwtNodeProcessor {
      * @param digestMap A map of digests to their corresponding disclosures.
      * @param usedDigests A list to track digests that have already been processed and do have a disclosure. Used if every disclosure was referenced by a digest
      * @param foundDigests A set to track digests that have already been processed. Used to check if digests are reused.
+     * @param depth The current recursion depth.
      * @return The processed array node.
      * @throws SdJwtVerificationException If an error occurs during processing.
      */
     private JsonNode processArrayNode(ArrayNode array,
                                        Map<String, Disclosure> digestMap,
                                        List<String> usedDigests,
-                                       Set<String> foundDigests) throws SdJwtVerificationException {
+                                       Set<String> foundDigests,
+                                       int depth) throws SdJwtVerificationException {
         ArrayNode newArray = SdJwtObjectMapper.INSTANCE.createArrayNode();
 
         for (JsonNode element : array) {
@@ -207,9 +270,9 @@ class SdJwtNodeProcessor {
                     value = SdJwtObjectMapper.INSTANCE.convertValue(digest, JsonNode.class);
                 }
 
-                newArray.add(processNode(value, digestMap, usedDigests, foundDigests));
+                newArray.add(processNode(value, digestMap, usedDigests, foundDigests, depth + 1));
             } else {
-                newArray.add(processNode(element, digestMap, usedDigests, foundDigests));
+                newArray.add(processNode(element, digestMap, usedDigests, foundDigests, depth + 1));
             }
         }
 

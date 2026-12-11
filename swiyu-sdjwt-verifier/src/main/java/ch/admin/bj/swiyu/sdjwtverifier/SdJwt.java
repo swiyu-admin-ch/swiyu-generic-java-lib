@@ -42,12 +42,22 @@ public class SdJwt {
     }
 
     public List<Disclosure> getDisclosures() {
-        int disclosureLength = getParts().length;
+        String[] parts = getParts();
+        if (parts.length == 0) {
+            return List.of();
+        }
+        int disclosureLength = parts.length;
         if (hasKeyBinding()) {
-            // Last entry in parts is key binding
+            // Last entry in parts is key binding JWT
+            disclosureLength -= 1;
+        } else if (parts[disclosureLength - 1].isEmpty()) {
+            // Remove the trailing empty entry representing the mandatory
+            // final separator (~) in an SD-JWT without a Key Binding JWT.
+            // (RFC 9901: "the last separating tilde character MUST NOT be omitted")
             disclosureLength -= 1;
         }
-        return Arrays.stream(Arrays.copyOfRange(getParts(), 1, disclosureLength))
+        // disclosureLength is at least 1 (the JWT part), so copyOfRange(1, disclosureLength) is valid
+        return Arrays.stream(Arrays.copyOfRange(parts, 1, disclosureLength))
                 .map(Disclosure::parse).toList();
     }
 
@@ -76,8 +86,12 @@ public class SdJwt {
     /**
      * The first Part of the SD-JWT is the JWT part a SD-JWT 
      * @return The JWT in the compact serialized format
+     * @throws IllegalStateException if the SD-JWT has no parts (invalid state)
      */
     public String getSerializedJWT() {
+        if (parts.length == 0) {
+            throw new IllegalStateException("SD-JWT has no parts");
+        }
         return parts[0];
     }
 
