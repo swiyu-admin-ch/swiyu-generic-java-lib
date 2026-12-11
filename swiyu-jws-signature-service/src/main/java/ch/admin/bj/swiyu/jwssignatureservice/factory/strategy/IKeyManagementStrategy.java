@@ -110,7 +110,17 @@ public interface IKeyManagementStrategy {
                 case null -> throw new KeyStrategyException("No key could be loaded from Securosys HSM.");
                 case ECPrivateKey ecKey -> fromEC(ecKey, provider);
                 case EdECPrivateKey edKey -> fromEd(edKey, provider);
+                case PrivateKey pk when isEd25519Algorithm(pk.getAlgorithm()) -> fromEd(pk, provider);
                 default -> throw new KeyStrategyException("Unsupported key type - not supporting type " + privateKey.getClass().getName());
             };
+    }
+
+    /**
+     * Provider specific keys (e.g. Securosys Primus) do not implement {@link EdECPrivateKey},
+     * so the algorithm name is used to detect Ed25519 keys. Securosys Primus reports its
+     * {@code EdPrivateKeyObject} as "Ed".
+     */
+    private static boolean isEd25519Algorithm(String algorithm) {
+        return "Ed25519".equalsIgnoreCase(algorithm) || "EdDSA".equalsIgnoreCase(algorithm) || "Ed".equalsIgnoreCase(algorithm);
     }
 }
