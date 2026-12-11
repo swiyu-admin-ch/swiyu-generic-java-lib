@@ -10,6 +10,7 @@ import com.nimbusds.jwt.SignedJWT;
 
 import ch.admin.bj.swiyu.sdjwtutil.SdJwtConstants;
 import ch.admin.bj.swiyu.sdjwtverifier.exception.SdJwtParseException;
+import ch.admin.bj.swiyu.sdjwtverifier.exception.SdJwtVerificationException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,14 +23,40 @@ import lombok.extern.slf4j.Slf4j;
  * </pre>
  * The trailing {@code ~} after the last Disclosure is mandatory.
  */
-@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SdJwtParser {
 
     private static final String SD_JWT_PART_DELINEATION_CHARACTER = SdJwtConstants.SD_JWT_PART_DELINEATION_CHARACTER;
 
 
+    /**
+     * Parses a compact serialized SD-JWT using the default {@link SdJwtDisclosureLimits}.
+     *
+     * @param serializedSdJwt the compact serialized SD-JWT
+     * @return the parsed SD-JWT
+     * @throws SdJwtParseException if the input is not a well-formed SD-JWT or violates the default
+     *                             disclosure limits (nesting depth / disclosure count)
+     */
     public static SdJwt parseSdJwt(String serializedSdJwt) throws SdJwtParseException {
+        SdJwtDisclosureLimits sdJwtDisclosureLimits = new SdJwtDisclosureLimits();
+        return parseSdJwt(serializedSdJwt, sdJwtDisclosureLimits);
+    }
+
+    /**
+     * Parses a compact serialized SD-JWT, enforcing the given disclosure safety limits. The limits
+     * are applied to the raw, still-encoded disclosures and to the JWT claims payload
+     * <em>before</em> they are parsed or converted into a JSON tree (see {@link SdJwtDisclosureLimits}).
+     *
+     * @param serializedSdJwt      the compact serialized SD-JWT
+     * @param sdJwtDisclosureLimits the disclosure safety limits to apply; must not be {@code null}
+     * @return the parsed SD-JWT
+     * @throws SdJwtParseException if the input is not a well-formed SD-JWT or violates the given limits
+     * @throws IllegalArgumentException if {@code sdJwtDisclosureLimits} is {@code null}
+     */
+    public static SdJwt parseSdJwt(String serializedSdJwt, SdJwtDisclosureLimits sdJwtDisclosureLimits) throws SdJwtParseException {
+        if (sdJwtDisclosureLimits == null) {
+            throw new IllegalArgumentException("sdJwtDisclosureLimits must not be null");
+        }
         // Check if there are SD-JWT Delineation. If not, it cannot be an SD-JWT
         // Even when no Disclosures and no Key Binding is present it should end with a delineation character
         if (!serializedSdJwt.contains(SD_JWT_PART_DELINEATION_CHARACTER)
@@ -40,9 +67,8 @@ public final class SdJwtParser {
         // According to https://www.rfc-editor.org/rfc/rfc9901.html#section-4:
         // "The compact serialized format for the SD-JWT is the concatenation of each part delineated with a single tilde ('~') character"
 
-        // CAUTION The String#split method ignores trailing delimiters unless a limit of -1 is explicitly specified:
-        //         "If the limit is negative then the pattern will be applied as many times as possible and the array can have any length."
-        String[] parts = serializedSdJwt.split(SD_JWT_PART_DELINEATION_CHARACTER);
+        // Use limit -1 to preserve trailing empty string (required by RFC 9901: "the last separating tilde character MUST NOT be omitted")
+        String[] parts = serializedSdJwt.split(SD_JWT_PART_DELINEATION_CHARACTER, -1);
         if (parts.length == 0 || parts[0].isEmpty()) {
             // e.g. input consisting only of "~" splits into an empty array
             throw new SdJwtParseException("SD-JWT is malformed: missing Issuer-signed JWT part");
@@ -50,10 +76,16 @@ public final class SdJwtParser {
         Optional<String> holderBindingProof = extractHolderBindingProof(serializedSdJwt, parts);
         String presentationHash = computeKeyBindingSdHash(serializedSdJwt);
         try {
+            // Reject deep-nested or oversized disclosures before any parsing/tree conversion of the disclosure payloads happens
+            new SdJwtDisclosureValidator(sdJwtDisclosureLimits).validateRawDisclosures(parts);
+        } catch (SdJwtVerificationException e) {
+            throw new SdJwtParseException(e.getMessage(), e);
+        }
+        try {
             SdJwt sdJwt = new SdJwt(SignedJWT.parse(parts[0]), parts, holderBindingProof, presentationHash);
             validateNoProtectedClaimsInDisclosures(sdJwt);
             return sdJwt;
-             
+
         } catch (ParseException e) {
             throw new SdJwtParseException("Failed to parse JWT part of SD-JWT", e);
         }
