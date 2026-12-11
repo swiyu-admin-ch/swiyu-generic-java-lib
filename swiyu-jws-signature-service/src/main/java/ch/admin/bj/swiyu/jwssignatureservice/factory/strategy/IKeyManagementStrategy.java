@@ -104,23 +104,36 @@ public interface IKeyManagementStrategy {
         return signer;
     }
 
-
+    /**
+     * Creates a signer from a key loaded from an HSM keystore, depending on the type of the key:
+     * <ul>
+     *     <li>{@link ECPrivateKey}: EC signer</li>
+     *     <li>{@link EdECPrivateKey}: Ed25519 signer</li>
+     *     <li>any other {@link PrivateKey} with algorithm "Ed": Ed25519 signer. This is how the Securosys Primus
+     *     provider reports its {@code EdPrivateKeyObject}, which does not implement {@link EdECPrivateKey}.</li>
+     * </ul>
+     *
+     * @param privateKey the key loaded from the keystore
+     * @param provider   the provider used to load the keystore, also used for signing
+     * @return a newly created Signing Support
+     * @throws KeyStrategyException if the key is missing or of an unsupported type
+     * @throws JOSEException        if the Signer could not be created with the provided key &amp; provider
+     */
     default JWSSigner fromKeyReference(Key privateKey, Provider provider) throws KeyStrategyException, JOSEException {
         return switch (privateKey) {
                 case null -> throw new KeyStrategyException("No key could be loaded from Securosys HSM.");
                 case ECPrivateKey ecKey -> fromEC(ecKey, provider);
                 case EdECPrivateKey edKey -> fromEd(edKey, provider);
                 case PrivateKey pk when isEd25519Algorithm(pk.getAlgorithm()) -> fromEd(pk, provider);
-                default -> throw new KeyStrategyException("Unsupported key type - not supporting type " + privateKey.getClass().getName());
+                default -> throw new KeyStrategyException("Unsupported key type - not supporting type " + privateKey.getClass().getName() + " (algorithm: " + privateKey.getAlgorithm() + ")");
             };
     }
 
     /**
-     * Provider specific keys (e.g. Securosys Primus) do not implement {@link EdECPrivateKey},
-     * so the algorithm name is used to detect Ed25519 keys. Securosys Primus reports its
-     * {@code EdPrivateKeyObject} as "Ed".
+     * Securosys Primus reports Ed25519 keys with the algorithm "Ed" (see {@code EdKeyObject.ALGORITHM} in the
+     * Primus JCE), and not with "Ed25519" or "EdDSA" like JDK keys do.
      */
     private static boolean isEd25519Algorithm(String algorithm) {
-        return "Ed25519".equalsIgnoreCase(algorithm) || "EdDSA".equalsIgnoreCase(algorithm) || "Ed".equalsIgnoreCase(algorithm);
+        return "Ed".equals(algorithm);
     }
 }

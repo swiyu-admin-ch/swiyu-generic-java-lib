@@ -15,8 +15,6 @@ import java.security.Security;
 import java.security.Signature;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -29,12 +27,11 @@ class IKeyManagementStrategyTest {
     private final IKeyManagementStrategy strategy = dto -> null;
     private final Provider provider = Security.getProvider("SunEC");
 
-    @ParameterizedTest
-    @ValueSource(strings = {"Ed25519", "EdDSA", "Ed"})
-    void fromKeyReference_providerSpecificEdKey_returnsEd25519Signer(String algorithm) throws Exception {
+    @Test
+    void fromKeyReference_providerSpecificEdKey_returnsEd25519Signer() throws Exception {
         // Not an EdECPrivateKey, like Securosys Primus' EdPrivateKeyObject (algorithm "Ed")
         PrivateKey key = mock(PrivateKey.class);
-        when(key.getAlgorithm()).thenReturn(algorithm);
+        when(key.getAlgorithm()).thenReturn("Ed");
 
         JWSSigner signer = strategy.fromKeyReference(key, provider);
 
@@ -72,6 +69,7 @@ class IKeyManagementStrategyTest {
 
         assertThatThrownBy(() -> strategy.fromKeyReference(key, provider))
                 .isInstanceOf(KeyStrategyException.class)
-                .hasMessageContaining("Unsupported key type");
+                .hasMessageContaining("Unsupported key type")
+                .hasMessageContaining("(algorithm: RSA)");
     }
 }
