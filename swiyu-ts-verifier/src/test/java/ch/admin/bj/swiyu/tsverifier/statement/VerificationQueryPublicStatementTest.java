@@ -16,6 +16,7 @@ class VerificationQueryPublicStatementTest {
         var header = mapper.readValue(ExampleTrustStatement.vqPS.getHeaderJson(), StatementHeader.class);
         vqPS.setStatementHeaders(header);
 
+        assertThat(vqPS.getSub()).isEqualTo("did:example:actor");
         assertThat(vqPS.getExp()).isEqualTo(32503676400L);
         assertThat(vqPS.getIat()).isEqualTo(1690360968L);
         assertThat(vqPS.getStatementHeaders().getTyp()).isEqualTo(StatementType.VERIFICATION_QUERY_PUBLIC_STATEMENT);

@@ -15,6 +15,12 @@ import java.util.Map;
 @Setter
 @NoArgsConstructor
 public class VerificationQueryPublicStatement extends Statement{
+    @JsonProperty("sub")
+    /**
+     * Identifier of the public statement subject in a format defined in the swiss-profile-anchor
+     */
+    private String sub;
+
     /**
      * a human readable string defining the purpose of this verification
      */
