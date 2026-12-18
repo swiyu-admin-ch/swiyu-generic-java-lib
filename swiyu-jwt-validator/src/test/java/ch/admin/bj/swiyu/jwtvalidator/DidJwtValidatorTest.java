@@ -76,6 +76,57 @@ class DidJwtValidatorTest {
     }
 
     // -------------------------------------------------------------------------
+    // validateTimeClaims
+    // -------------------------------------------------------------------------
+
+    private String buildJwtWithTimes(Date exp, Date nbf) throws Exception {
+        JWTClaimsSet.Builder b = new JWTClaimsSet.Builder().subject("sub");
+        if (exp != null) b.expirationTime(exp);
+        if (nbf != null) b.notBeforeTime(nbf);
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(ABSOLUTE_KID).build(), b.build());
+        jwt.sign(new ECDSASigner(ecKey));
+        return jwt.serialize();
+    }
+
+    @Test
+    void validateTimeClaims_withValidExpAndNbf_doesNotThrow() throws Exception {
+        Instant now = Instant.now();
+        String jwt = buildJwtWithTimes(Date.from(now.plusSeconds(3600)), Date.from(now.minusSeconds(3600)));
+        assertDoesNotThrow(() -> validator.validateTimeClaims(jwt));
+    }
+
+    @Test
+    void validateTimeClaims_withExpiredToken_throwsJwtValidatorException() throws Exception {
+        String jwt = buildJwtWithTimes(Date.from(Instant.now().minusSeconds(3600)), null);
+        assertThrows(JwtValidatorException.class, () -> validator.validateTimeClaims(jwt));
+    }
+
+    @Test
+    void validateTimeClaims_withNbfInFuture_throwsJwtValidatorException() throws Exception {
+        String jwt = buildJwtWithTimes(null, Date.from(Instant.now().plusSeconds(3600)));
+        assertThrows(JwtValidatorException.class, () -> validator.validateTimeClaims(jwt));
+    }
+
+    @Test
+    void validateTimeClaims_withinClockSkew_doesNotThrow() throws Exception {
+        Instant now = Instant.now();
+        String jwt = buildJwtWithTimes(Date.from(now.minusSeconds(30)), Date.from(now.plusSeconds(30)));
+        assertDoesNotThrow(() -> validator.validateTimeClaims(jwt));
+    }
+
+    @Test
+    void validateTimeClaims_withoutExpAndNbf_doesNotThrow() throws Exception {
+        String jwt = buildJwtWithTimes(null, null);
+        assertDoesNotThrow(() -> validator.validateTimeClaims(jwt));
+    }
+
+    @Test
+    void validateTimeClaims_withMalformedJwt_throwsJwtValidatorException() {
+        assertThrows(JwtValidatorException.class, () -> validator.validateTimeClaims("not-a-jwt"));
+    }
+
+    // -------------------------------------------------------------------------
     // getDidString
     // -------------------------------------------------------------------------
 

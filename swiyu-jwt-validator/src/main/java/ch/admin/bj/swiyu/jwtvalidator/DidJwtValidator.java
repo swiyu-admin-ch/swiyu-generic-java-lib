@@ -209,10 +209,6 @@ public class DidJwtValidator {
         verifySignature(jwtString, jwk);
     }
 
-    // -------------------------------------------------------------------------
-    // Private helpers
-    // -------------------------------------------------------------------------
-
     /**
      * Validates the time-based JWT claims ({@code exp} and {@code nbf}) using Nimbus
      * {@link DefaultJWTClaimsVerifier} with the configured clock skew tolerance.
@@ -223,7 +219,7 @@ public class DidJwtValidator {
      * @param jwtString the compact serialized JWT
      * @throws JwtValidatorException if {@code exp} or {@code nbf} are violated
      */
-    private void validateTimeClaims(String jwtString) {
+    public void validateTimeClaims(String jwtString) {
         try {
             SignedJWT jwt = SignedJWT.parse(jwtString);
             DefaultJWTClaimsVerifier<SecurityContext> verifier = new DefaultJWTClaimsVerifier<>(
@@ -241,6 +237,10 @@ public class DidJwtValidator {
             throw new JwtValidatorException("JWT time claim validation failed: " + e.getMessage(), e);
         }
     }
+
+    // -------------------------------------------------------------------------
+    // Private helpers
+    // -------------------------------------------------------------------------
 
     /**
      * Resolves a DID string to its HTTPS URL using the didresolver library.
