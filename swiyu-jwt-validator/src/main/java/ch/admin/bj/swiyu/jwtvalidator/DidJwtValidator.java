@@ -19,6 +19,8 @@ import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import lombok.extern.slf4j.Slf4j;
 
 import java.text.ParseException;
+import java.time.Instant;
+import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
@@ -235,6 +237,27 @@ public class DidJwtValidator {
             throw new JwtValidatorException("Failed to parse JWT for claims verification", e);
         } catch (BadJOSEException e) {
             throw new JwtValidatorException("JWT time claim validation failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Validates that the {@code iat} (issued-at) claim, if present, is not in the future.
+     *
+     * <p>The clock skew configured on this validator is tolerated. No signature, header or
+     * mandatory-claim checks are performed; a missing {@code iat} is not an error.</p>
+     *
+     * @param jwtString compact serialized JWT
+     * @throws JwtValidatorException if the JWT cannot be parsed or {@code iat} lies in the future
+     *                               beyond the configured clock skew
+     */
+    public void validateIssuedAt(String jwtString) {
+        try {
+            Date iat = SignedJWT.parse(jwtString).getJWTClaimsSet().getIssueTime();
+            if (iat != null && iat.toInstant().isAfter(Instant.now().plusSeconds(clockSkewSeconds))) {
+                throw new JwtValidatorException("JWT issued-at time (iat) is in the future");
+            }
+        } catch (ParseException e) {
+            throw new JwtValidatorException("Failed to parse JWT for iat verification", e);
         }
     }
 
