@@ -54,6 +54,16 @@ validator.validateJwt(jwtString, jwkSet);
 // → exp/nbf are checked automatically; iss is ignored
 ```
 
+### Time claims only
+
+```java
+// Validates only exp/nbf (if present) with the validator's clock skew; no signature/header checks
+validator.validateTimeClaims(jwtString);
+
+// Validates that iat (if present) is not in the future, tolerating the validator's clock skew
+validator.validateIssuedAt(jwtString);
+```
+
 ### Custom Clock Skew
 
 ```java
