@@ -142,7 +142,7 @@ SignatureConfigurationDto config = SignatureConfigurationDto.builder()
         .proxyUser("proxyUser")      // Optional
         .proxyPassword("proxyPass")  // Optional
         .build())
-    .verificationMethod("did:tdw:example.com#key-1")
+    .verificationMethod("did:webvh:example.com#key-1")
     .build();
 
 JWSSigner signer = jwsSignatureService.createSigner(config);

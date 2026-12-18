@@ -56,8 +56,8 @@ String compactJws = ts.serialize();
 
 ```java
 SignedJWT ts = new IdTsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
-        .withSubject("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
+        .withKid("did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1#bcs-vrs-ba3fe4cd-5e17-4ed5-af83-5e1654884b46")
+        .withSubject("did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1")
         .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
         .withStatus(42, "https://status.example.ch/list/1")
         .addEntityName("Smithery AG")                           // default (no locale)
@@ -81,8 +81,8 @@ Map<String, Object> dcqlQuery = Map.of("credentials", List.of(
 ));
 
 SignedJWT ts = new VqPsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
-        .withSubject("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
+        .withKid("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
+        .withSubject("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
         .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
         .withJti("550e8400-e29b-41d4-a716-446655440000")
         .addPurposeName("Age verification")                     // default
@@ -97,8 +97,8 @@ SignedJWT ts = new VqPsBuilder()
 
 ```java
 SignedJWT ts = new PvaTsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
-        .withSubject("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
+        .withKid("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
+        .withSubject("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
         .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
         .withStatus(7, "https://status.example.ch/list/1")
         .withJti("550e8400-e29b-41d4-a716-446655440000")
@@ -110,8 +110,8 @@ SignedJWT ts = new PvaTsBuilder()
 
 ```java
 SignedJWT ts = new PiaTsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
-        .withSubject("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
+        .withKid("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
+        .withSubject("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did")
         .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
         .withStatus(3, "https://status.example.ch/list/1")
         .withCanIssue(
@@ -125,7 +125,7 @@ SignedJWT ts = new PiaTsBuilder()
 
 ```java
 SignedJWT ts = new PiTlsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
+        .withKid("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
         .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
         .withStatus(99, "https://status.example.ch/list/1")
         .withJti("550e8400-e29b-41d4-a716-446655440000")
@@ -139,12 +139,12 @@ SignedJWT ts = new PiTlsBuilder()
 
 ```java
 SignedJWT ts = new NcTlsBuilder()
-        .withKid("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
+        .withKid("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01")
         .withValidity(Instant.now(), Instant.now().plus(1, ChronoUnit.DAYS))
         .withStatus(5, "https://status.example.ch/list/1")
         .addNonCompliantActor(
                 new NcTlsBuilder.NonCompliantActorBuilder(
-                        "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did",
+                        "did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did",
                         "2026-02-25T07:07:35Z",
                         "Revoked due to policy violation")
                         .addReason("de", "Widerrufen wegen Richtlinienverstoß")

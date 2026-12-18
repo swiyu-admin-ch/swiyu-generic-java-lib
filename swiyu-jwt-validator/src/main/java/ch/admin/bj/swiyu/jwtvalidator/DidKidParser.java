@@ -75,7 +75,7 @@ public class DidKidParser {
      * correct and consistent parsing without manual string splitting.</p>
      *
      * @param kid the absolute kid value (must contain a {@code #} fragment)
-     * @return the DID string (e.g. {@code did:tdw:...}) without the key fragment
+     * @return the DID string (e.g. {@code did:webvh:...}) without the key fragment
      * @throws JwtValidatorException if the resolver cannot parse the DID from the kid
      */
     public String getDidFromAbsoluteKid(String kid) {

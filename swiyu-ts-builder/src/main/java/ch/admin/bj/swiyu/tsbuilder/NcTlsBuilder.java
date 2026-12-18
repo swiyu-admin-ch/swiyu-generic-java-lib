@@ -28,11 +28,11 @@ import java.util.Map;
  * <p>Usage example (multiple locales per entry):
  * <pre>{@code
  * new NcTlsBuilder()
- *     .withKid("did:tdw:QmZyt...#assert-key-01")
+ *     .withKid("did:webvh:QmZyt...#assert-key-01")
  *     .withValidity(Instant.now(), Instant.now().plus(365, ChronoUnit.DAYS))
  *     .withStatus(0, "https://example.com/statuslists/1")
  *     .addNonCompliantActor(
- *         new NcTlsBuilder.NonCompliantActorBuilder("did:tdw:QmBad...#",
+ *         new NcTlsBuilder.NonCompliantActorBuilder("did:webvh:QmBad...#",
  *                                                   "2026-02-25T07:07:35Z",
  *                                                   "Actor is not who they claim to be")
  *             .addReason("de",    "Akteur ist nicht wer er vorgibt zu sein")
@@ -156,7 +156,7 @@ public class NcTlsBuilder extends AbstractTrustStatementBuilder<NcTlsBuilder> im
             }
             if (!DidHelper.isValidDid(did)) {
                 throw new TrustStatementValidationException(
-                        "non_compliant_actor actor must be a valid swiyu DID (did:tdw or did:webvh with SCID), got: " + did);
+                        "non_compliant_actor actor must be a valid swiyu DID (did:webvh with SCID), got: " + did);
             }
             if (flaggedAt == null || flaggedAt.isBlank()) {
                 throw new TrustStatementValidationException(

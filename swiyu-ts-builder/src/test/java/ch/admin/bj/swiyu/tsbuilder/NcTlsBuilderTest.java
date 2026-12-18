@@ -34,8 +34,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @Deprecated(forRemoval = true)
 class NcTlsBuilderTest {
 
-    private static final String VALID_KID       = "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRAA1:identifier.admin.ch:api:v1:did#assert-key-01";
-    private static final String VALID_ACTOR_DID = "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRBB1:identifier.admin.ch:api:v1:did";
+    private static final String VALID_KID       = "did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1#bcs-vrs-ba3fe4cd-5e17-4ed5-af83-5e1654884b46";
+    private static final String VALID_ACTOR_DID = "did:webvh:QmdPxnNc9MzGYZ6qcHuvi8YpDVYWW7mmefnCTPcKapNEL5:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:5f8a3c95-1772-4ebf-ada0-c88bafb258e1";
     private static final String VALID_FLAGGED_AT = "2026-02-25T07:07:35Z";
     private static final String VALID_REASON    = "The issuer is not who they claim to be";
     private static final Instant IAT            = Instant.ofEpochSecond(1690360968L);
@@ -237,16 +237,16 @@ class NcTlsBuilderTest {
                 .withValidity(IAT, EXP)
                 .withStatus(0, "https://example.com/statuslists/1")
                 .addNonCompliantActor(new NcTlsBuilder.NonCompliantActorBuilder(
-                        "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did", "2026-02-25T07:07:35Z", "Reason 1").build())
+                        "did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did", "2026-02-25T07:07:35Z", "Reason 1").build())
                 .addNonCompliantActor(new NcTlsBuilder.NonCompliantActorBuilder(
-                        "did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRDD1:identifier.admin.ch:api:v1:did", "2025-01-13T07:13:00Z", "Reason 2").build())
+                        "did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRDD1:identifier.admin.ch:api:v1:did", "2025-01-13T07:13:00Z", "Reason 2").build())
                 .build();
 
         List<Map<String, Object>> actors =
                 (List<Map<String, Object>>) jwt.getJWTClaimsSet().getClaims().get("non_compliant_actors");
         assertEquals(2, actors.size());
-        assertEquals("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did", actors.getFirst().get("actor"));
-        assertEquals("did:tdw:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRDD1:identifier.admin.ch:api:v1:did", actors.get(1).get("actor"));
+        assertEquals("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRCC1:identifier.admin.ch:api:v1:did", actors.getFirst().get("actor"));
+        assertEquals("did:webvh:QmYyQSo1c1Ym7orWxLYvCrzRLZad5ZxQ8HkBLyEE4RRDD1:identifier.admin.ch:api:v1:did", actors.get(1).get("actor"));
         assertEquals("2026-02-25T07:07:35Z",  actors.getFirst().get("flagged_at"));
         assertEquals("2025-01-13T07:13:00Z",  actors.get(1).get("flagged_at"));
     }
@@ -316,14 +316,14 @@ class NcTlsBuilderTest {
         // SCID too short
         assertThrows(TrustStatementValidationException.class,
                 () -> new NcTlsBuilder.NonCompliantActorBuilder(
-                        "did:tdw:QmShort", VALID_FLAGGED_AT, VALID_REASON));
+                        "did:webvh:QmShort", VALID_FLAGGED_AT, VALID_REASON));
     }
 
     @Test
     void nonCompliantActorBuilder_invalidDidMissingScid_throwsValidationException() {
         assertThrows(TrustStatementValidationException.class,
                 () -> new NcTlsBuilder.NonCompliantActorBuilder(
-                        "did:tdw:", VALID_FLAGGED_AT, VALID_REASON));
+                        "did:webvh:", VALID_FLAGGED_AT, VALID_REASON));
     }
 
     @Test

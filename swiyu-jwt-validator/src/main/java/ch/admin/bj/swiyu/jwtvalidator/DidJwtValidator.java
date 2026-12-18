@@ -107,7 +107,7 @@ public class DidJwtValidator {
      * from the {@code kid}.</p>
      *
      * @param jwtString the compact serialized JWT
-     * @return the DID string (e.g. {@code did:tdw:Qm...:identifier.admin.ch})
+     * @return the DID string (e.g. {@code did:webvh:Qm...:identifier.admin.ch})
      * @throws JwtValidatorException if the JWT is malformed or the {@code kid} is missing /
      *                               not absolute
      */
