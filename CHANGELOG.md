@@ -7,12 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [NEXT]
 
+### Changed
+- `DidJwtValidator.validateTimeClaims(String)` is now public to allow reuse of exp/nbf validation (with the validator's clock skew) without signature checks (EIDOMNI-1164)
+
+## [3.5.2] - 2026-12-11
+
+### Fixed
+- Securosys Primus HSM Ed25519 keys (non-`EdECPrivateKey` implementations) are no longer rejected as "Unsupported key type".
+
+## [3.5.1] - 2026-12-10
+
+### Fixed
+- Add missing vqPS claims to parsed object `(#1672)`
+
+## [3.5.0] - 2026-12-04
+
 ### Added
 
 ### Changed
+- Bump `didresolver` to 2.11.0 to add support for Ed25519 as specified in RFC 9864
 
 ### Fixed
 - SD-JWT array element disclosures (e.g. ["addresses", 1, null]) allow now null values. Before these values were silently dropped (#1396)
+- Use latest DidResolver functionality instead of custom logic (#1593)
 
 ### Removed
 - Removed deprecated did:tdw

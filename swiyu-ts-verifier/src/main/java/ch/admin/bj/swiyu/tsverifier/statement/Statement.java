@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 /**
  * A trust protocol 2.0 statement with the fields required in the jwt format
@@ -28,6 +29,12 @@ public class Statement {
      * Expiration time of the trust statement
      */
     private Long exp;
+
+    /**
+     * Identifier of the statement
+     */
+    private UUID jti;
+
     /**
      * Full Serialized JWT
      */
