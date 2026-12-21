@@ -25,7 +25,7 @@ validated here. Shared constants live in [`swiyu-sdjwt-util`](../swiyu-sdjwt-uti
 <dependency>
     <groupId>ch.admin.swiyu</groupId>
     <artifactId>swiyu-sdjwt-verifier</artifactId>
-    <version>3.6.0-SNAPSHOT</version>
+    <version>4.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
