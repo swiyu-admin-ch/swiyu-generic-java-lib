@@ -21,9 +21,15 @@ class SdJwtDisclosureProcessor {
     private static final String REQUIRED_HASH_ALGORITHM = "sha-256";
 
     private final SdJwtNodeProcessor nodeProcessor;
+    private final SdJwtDisclosureValidator disclosureValidator;
 
     SdJwtDisclosureProcessor() {
-        this.nodeProcessor = new SdJwtNodeProcessor();
+        this(new SdJwtDisclosureLimits());
+    }
+
+    SdJwtDisclosureProcessor(SdJwtDisclosureLimits limits) {
+        this.nodeProcessor = new SdJwtNodeProcessor(limits.maxNestingDepth());
+        this.disclosureValidator = new SdJwtDisclosureValidator(limits);
     }
 
     /**
@@ -35,6 +41,9 @@ class SdJwtDisclosureProcessor {
      */
     Map<String, Object> process(SdJwt sdJwt) throws SdJwtVerificationException {
         try {
+            // Reject oversized/deep-nested disclosures (and an oversized claims payload) before any parsing or tree conversion happens
+            disclosureValidator.validate(sdJwt);
+
             JsonNode claims = SdJwtObjectMapper.INSTANCE.convertValue(sdJwt.getClaims().toJSONObject(), JsonNode.class);
             // 3.1.1 - For each Disclosure provided Calculate the digest over the base64url-encoded string
             // Reject immediately if the same disclosure appears more than once (identical digest)
@@ -71,8 +80,13 @@ class SdJwtDisclosureProcessor {
 
             sdJwt.setResolvedClaims(SdJwtObjectMapper.INSTANCE.convertValue(processed, new TypeReference<Map<String, Object>>(){}));
             return sdJwt.getResolvedClaims();
+        } catch (SdJwtVerificationException e) {
+            throw e;
         } catch (IllegalArgumentException e) {
             throw new SdJwtVerificationException(e.getMessage(), e);
+        } catch (Exception e) {
+            // Defense in depth: wrap unexpected exceptions (but let Errors like StackOverflowError/OutOfMemoryError propagate)
+            throw new SdJwtVerificationException("Unexpected error while processing disclosures", e);
         }
     }
 

@@ -58,11 +58,23 @@ public class SdJwtVcValidator {
      * @param didJwtValidator the underlying DID-based JWT validator; must not be {@code null}
      */
     public SdJwtVcValidator(DidJwtValidator didJwtValidator) {
+        this(didJwtValidator, new SdJwtDisclosureLimits());
+    }
+
+    /**
+     * Creates an {@code SdJwtVcValidator} with custom disclosure safety limits. The limits are
+     * applied to reject deeply nested, oversized or excessive disclosures <em>before</em> any
+     * parsing or tree conversion of the disclosure payloads takes place.
+     *
+     * @param didJwtValidator the underlying DID-based JWT validator; must not be {@code null}
+     * @param disclosureLimits the disclosure safety limits to apply; must not be {@code null}
+     */
+    public SdJwtVcValidator(DidJwtValidator didJwtValidator, SdJwtDisclosureLimits disclosureLimits) {
         this(new SdJwtHeaderValidator(),
                 new SdJwtSignatureValidator(didJwtValidator),
                 new SdJwtKeyBindingValidator(),
                 new SdJwtTimeClaimsValidator(),
-                new SdJwtDisclosureProcessor());
+                new SdJwtDisclosureProcessor(disclosureLimits));
     }
 
     /**

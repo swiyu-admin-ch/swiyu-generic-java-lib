@@ -16,6 +16,7 @@ validated here. Shared constants live in [`swiyu-sdjwt-util`](../swiyu-sdjwt-uti
 | `_sd_alg` = `sha-256` | `SdJwtVcValidator` |
 | Registered claims NOT in Disclosures (`iss`, `nbf`, `exp`, `iat`, `cnf`, `vct`, `vct#integrity`, `status`, `vct_metadata_uri`, `vct_metadata_uri#integrity`, `_sd`, `_sd_alg`) | `SdJwtParser` |
 | Key Binding JWT freshness & audience check (RFC 9901 §7.3) | `SdJwtVcValidator` |
+| Disclosure safety limits (JSON nesting depth, disclosure count) | `SdJwtParser`, `SdJwtVcValidator` |
 | DID-based signature verification | delegated to `swiyu-jwt-validator` |
 
 ## Installation
@@ -53,6 +54,28 @@ private Map<String, Object> verifySdJwt(String serializedSdJwt, JWK issuerJwk) t
 ```
 
 See [`SdJwtUsageTest`](src/test/java/ch/admin/bj/swiyu/sdjwtverifier/SdJwtUsageTest.java) for a complete, runnable round-trip example (creation via `swiyu-sdjwt-builder`, Key Binding, verification).
+
+### Disclosure safety limits
+
+To protect against resource exhaustion from malicious presentations, the disclosures and the JWT
+claims payload are validated **before** they are parsed or converted into a JSON tree. The limits are
+set via [`SdJwtDisclosureLimits`](src/main/java/ch/admin/bj/swiyu/sdjwtverifier/SdJwtDisclosureLimits.java):
+
+| Limit | Default |
+|---|---|
+| Maximum JSON nesting depth (per disclosure, including its enclosing array, and per JWT claims payload) | 32 |
+| Maximum number of disclosures per presentation | 1000 |
+
+```java
+SdJwtDisclosureLimits limits = new SdJwtDisclosureLimits(16, 200);
+SdJwt sdJwt = SdJwtParser.parseSdJwt(serializedSdJwt, limits);
+SdJwtVcValidator validator = new SdJwtVcValidator(didJwtValidator, limits);
+```
+
+Pass the same limits to both entry points; the single-argument overloads
+(`SdJwtParser.parseSdJwt(String)`, `SdJwtVcValidator(DidJwtValidator)`) use the defaults. Exceeding a
+limit results in an `SdJwtParseException` (at parse time) or an `SdJwtVerificationException` (during
+verification).
 
 ## Dependency Graph
 
