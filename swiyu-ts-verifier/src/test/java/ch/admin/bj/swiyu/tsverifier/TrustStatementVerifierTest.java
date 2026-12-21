@@ -71,7 +71,8 @@ class TrustStatementVerifierTest {
             """;
         var bodyWithKid = """
         {
-            "sub": "did:example:actor",
+                "jti": "07f289d5-8b1f-4604-bf72-53bdcb71ee05",
+                "sub": "did:example:actor",
                 "iat": 1690360968,
                 "exp": 32503676400,
                 "kid": "did:example:trust-different-issuer#key-1",
@@ -258,6 +259,7 @@ class TrustStatementVerifierTest {
         var body = """
                 {
                     "sub": "%s",
+                    "jti": "07f289d5-8b1f-4604-bf72-53bdcb71ee05",
                     "iat": 1690360968,
                     "exp": 32503676400,
                     "kid": "%s",

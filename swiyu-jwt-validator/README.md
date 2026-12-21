@@ -22,7 +22,7 @@ Add the dependency to your `pom.xml`:
 <dependency>
     <groupId>ch.admin.swiyu</groupId>
     <artifactId>swiyu-jwt-validator</artifactId>
-    <version>3.5.0-SNAPSHOT</version>
+    <version>3.6.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -52,6 +52,16 @@ validator.validateJwt(jwtString, didDoc);
 ```java
 validator.validateJwt(jwtString, jwkSet);
 // → exp/nbf are checked automatically; iss is ignored
+```
+
+### Time claims only
+
+```java
+// Validates only exp/nbf (if present) with the validator's clock skew; no signature/header checks
+validator.validateTimeClaims(jwtString);
+
+// Validates that iat (if present) is not in the future, tolerating the validator's clock skew
+validator.validateIssuedAt(jwtString);
 ```
 
 ### Custom Clock Skew

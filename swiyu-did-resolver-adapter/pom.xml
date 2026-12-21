@@ -6,7 +6,7 @@
 
     <groupId>ch.admin.swiyu</groupId>
     <artifactId>swiyu-did-resolver-adapter</artifactId>
-    <version>3.5.0-SNAPSHOT</version>
+    <version>3.6.0-SNAPSHOT</version>
     <packaging>jar</packaging>
     <!-- required by https://central.sonatype.org/publish/requirements/ -->
     <name>${project.groupId}:${project.artifactId}</name>
@@ -47,14 +47,14 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Dependency versions -->
-        <spring.boot.version>4.2.0</spring.boot.version>
+        <spring.boot.version>4.2.1</spring.boot.version>
         <junit.version>5.10.1</junit.version>
         <mockito.version>5.23.0</mockito.version>
         <slf4j.version>2.0.9</slf4j.version>
         <lombok.version>1.18.46</lombok.version>
         <nimbus-jose-jwt.version>10.8</nimbus-jose-jwt.version>
         <didresolver.version>2.11.0</didresolver.version>
-        <jackson.version>3.2.4</jackson.version>
+        <jackson.version>3.3.1</jackson.version>
     </properties>
 
     <dependencies>
@@ -143,7 +143,7 @@
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
                 <artifactId>tomcat-embed-core</artifactId>
-                <version>11.0.27</version>
+                <version>11.0.30</version>
                 <scope>compile</scope>
             </dependency>
 

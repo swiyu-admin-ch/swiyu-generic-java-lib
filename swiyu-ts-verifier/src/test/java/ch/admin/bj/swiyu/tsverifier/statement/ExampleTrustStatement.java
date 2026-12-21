@@ -30,6 +30,7 @@ public enum ExampleTrustStatement {
             }""", """
             {
                 "sub": "did:example:actor",
+                "jti": "07f289d5-8b1f-4604-bf72-53bdcb71ee05",
                 "iat": 1690360968,
                 "exp": 32503676400,
                 "status":  {
@@ -268,6 +269,7 @@ public enum ExampleTrustStatement {
             }""",
             """
                     {
+                      "jti": "07f289d5-8b1f-4604-bf72-53bdcb71ee05",
                       "iat": 1690360968,
                       "exp": 32503676400,
                       "status": {
