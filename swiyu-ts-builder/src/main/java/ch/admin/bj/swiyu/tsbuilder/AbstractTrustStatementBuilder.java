@@ -97,8 +97,8 @@ public abstract class AbstractTrustStatementBuilder<T extends AbstractTrustState
      * Sets the {@code kid} header claim.
      * <p>
      * The value MUST be an absolute DID with a valid SCID and a key reference fragment,
-     * accepted by the swiyu DID resolver (e.g. {@code did:tdw:QmZytP...#assert-key-01}).
-     * Only {@code did:tdw} and {@code did:webvh} methods are supported.
+     * accepted by the swiyu DID resolver (e.g. {@code did:webvh:QmZytP...#assert-key-01}).
+     * Only {@code did:webvh} method is supported.
      * </p>
      * <p>
      * The actual format check is delegated to
@@ -126,7 +126,7 @@ public abstract class AbstractTrustStatementBuilder<T extends AbstractTrustState
     /**
      * Sets the {@code sub} (subject) payload claim.
      * <p>
-     * The value MUST be a valid DID (e.g. {@code did:tdw:...}).
+     * The value MUST be a valid DID (e.g. {@code did:webvh:...}).
      * </p>
      *
      * @param subject the subject DID, must not be {@code null} or blank
@@ -379,7 +379,7 @@ public abstract class AbstractTrustStatementBuilder<T extends AbstractTrustState
 
     /**
      * Validates that the given value is a syntactically valid swiyu DID
-     * ({@code did:tdw} or {@code did:webvh} with a valid SCID and path segments).
+     * {@code did:webvh} with a valid SCID and path segments).
      * <p>
      * The actual format check is delegated to
      * {@link DidHelper#validateDid(String, String)}; any {@link IllegalArgumentException}

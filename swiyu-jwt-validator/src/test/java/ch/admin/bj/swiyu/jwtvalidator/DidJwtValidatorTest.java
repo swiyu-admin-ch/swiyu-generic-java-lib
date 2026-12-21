@@ -31,9 +31,9 @@ import static org.mockito.Mockito.*;
 class DidJwtValidatorTest {
 
     private static final String ABSOLUTE_KID =
-            "did:tdw:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch#key-01";
+            "did:webvh:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch#key-01";
     private static final String DID_STRING =
-            "did:tdw:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch";
+            "did:webvh:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch";
 
     private DidKidParser mockDidKidParser;
     private UrlRestriction mockUrlRestriction;

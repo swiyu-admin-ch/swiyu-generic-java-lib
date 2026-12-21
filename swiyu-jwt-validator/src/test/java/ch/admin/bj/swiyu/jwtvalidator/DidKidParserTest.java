@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DidKidParserTest {
 
     private static final String ABSOLUTE_KID =
-            "did:tdw:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch#key-01";
+            "did:webvh:Qma6mc1qZw3NqxwX6SB5GPQYzP4pHN1f7iLTaU6p7SBms:identifier.admin.ch#key-01";
 
     private DidKidParser parser;
     private ECKey ecKey;

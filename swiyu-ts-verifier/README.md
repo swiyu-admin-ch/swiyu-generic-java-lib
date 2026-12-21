@@ -45,8 +45,8 @@ Scenario A: Verifying an Issuer (e.g., inside a Wallet)
 ```java
 
 TrustVerificationResult result = verifier.verifyIssuanceStatements(
-    "did:tdw:trust-registry-root", // The ecosystem's root anchor DID
-    "did:tdw:issuer-actor",        // The DID of the issuer being evaluated
+    "did:webvh:scid:trust-registry-root", // The ecosystem's root anchor DID
+    "did:webvh:scid:issuer-actor",        // The DID of the issuer being evaluated
     "urn:ch.admin.fedpol.betaid",  // The VCT (Credential Type) being requested
 );
 
@@ -59,9 +59,9 @@ Scenario B: Verifying a Verifier (e.g., during Presentation)
 ```Java
 
 TrustVerificationResult result = verifier.verifyVerifierStatements(
-    "did:tdw:trust-registry-root", // The ecosystem's root anchor DID
-    "did:tdw:verification-issuer", // The DID that issued the vqPS
-    "did:tdw:verifier-actor",      // The DID of the verifier being evaluated
+    "did:webvh:scid:trust-registry-root", // The ecosystem's root anchor DID
+    "did:webvh:scid:verification-issuer", // The DID that issued the vqPS
+    "did:webvh:scid:verifier-actor",      // The DID of the verifier being evaluated
 );
 
 // Check if the verifier is fully trusted to request the specified claims

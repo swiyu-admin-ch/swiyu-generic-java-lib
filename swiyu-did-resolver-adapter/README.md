@@ -4,7 +4,7 @@ A Spring Boot Auto-Configuration library for resolving Decentralized Identifiers
 
 ## Features
 
-- **DID Resolution**: Resolve DIDs to DID Documents (supports did:tdw, did:webvh)
+- **DID Resolution**: Resolve DIDs to DID Documents (supports did:webvh)
 - **Key Resolution**: Extract public keys from DID Documents as JWK
 - **Trust Statement Resolution**: Retrieve trust statements from trust registries
 - **Spring Boot Auto-Configuration**: Automatic bean configuration for easy integration
@@ -144,7 +144,6 @@ The library depends on:
 
 The library supports the following DID methods through the underlying `didresolver` library:
 
-- **did:tdw** (Trust DID Web)
 - **did:webvh** (Web Verifiable History)
 
 ## Testing
@@ -165,7 +164,7 @@ public class MyVerifierServiceTest {
         );
         
         DidDoc didDoc = didResolverAdapter.resolveDid(
-            "did:tdw:production.example.com:123", 
+            "did:webvh:scid:production.example.com:123", 
             testMappings
         );
         
