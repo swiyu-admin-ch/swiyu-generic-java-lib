@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `DidJwtValidator.validateTimeClaims(String)` is now public to allow reuse of exp/nbf validation (with the validator's clock skew) without signature checks (EIDOMNI-1164)
 
+### Removed
+- Removed deprecated did:tdw
+
 ## [3.5.2] - 2026-12-11
 
 ### Fixed
@@ -30,9 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - SD-JWT array element disclosures (e.g. ["addresses", 1, null]) allow now null values. Before these values were silently dropped (#1396)
 - Use latest DidResolver functionality instead of custom logic (#1593)
-
-### Removed
-- Removed deprecated did:tdw
 
 ## [3.4.0] - 2026-11-20
 
